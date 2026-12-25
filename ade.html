@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADE-Radar | İlaç Yan Etkisi Ön Tarama Aracı — StatLabseu</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --navy: #1b2a4a;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --ade-bg: #ffedd5;
+      --ade-border: #ea580c;
+      --ade-text: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 24px 20px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill {
+      background: rgba(255,255,255,0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .btn-ghost {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .slider-box { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .warn {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stat {
+      flex: 1;
+      min-width: 120px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .stat strong { font-size: 1.25rem; color: var(--navy); }
+    .sent { display: inline; padding: 2px 4px; border-radius: 6px; }
+    .sent.ade {
+      background: var(--ade-bg);
+      border-bottom: 2px solid var(--ade-border);
+      color: var(--ade-text);
+      font-weight: 500;
+    }
+    .score-tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--ade-border);
+      color: #fff;
+      vertical-align: middle;
+    }
+    .ade-item {
+      border-left: 4px solid var(--ade-border);
+      background: #fff7ed;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .ade-item .meta { font-weight: 700; color: var(--ade-border); font-size: 0.8rem; margin-bottom: 4px; }
+    .notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+    }
+    .err { color: #b91c1c; font-weight: 600; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ADE-Radar — İlaç Yan Etkisi Ön Tarama Aracı</h1>
+      <p>İngilizce tıbbi vaka raporlarını cümle bazında tarayarak olası ilaç yan etkisi (ADE) ifadelerini saniyeler içinde işaretler.</p>
+      <div class="badge-row">
+        <span class="pill">Model: TF-IDF + Logistic Regression</span>
+        <span class="pill">Veri Seti: ADE-Corpus-V2</span>
+        <span class="pill">statlabseu.com</span>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="examples">
+        <button class="btn-ghost" onclick="loadExample(0)">Örnek 1: Karma Vaka Raporu</button>
+        <button class="btn-ghost" onclick="loadExample(1)">Örnek 2: İlaç Toksisitesi</button>
+        <button class="btn-ghost" onclick="loadExample(2)">Örnek 3: Yan Etki Yok (Kontrol)</button>
+      </div>
+
+      <textarea id="reportText" placeholder="İngilizce tıbbi vaka raporunu buraya yapıştırın veya yukarıdan hazır bir örnek seçin..."></textarea>
+      <div id="trWarn" class="warn">Bu model İngilizce tıbbi vaka raporları üzerinde eğitilmiştir. Doğru sonuç için İngilizce metin yapıştırın veya hazır örnekleri kullanın.</div>
+      <div id="errBox" class="err"></div>
+
+      <div class="controls">
+        <label class="slider-box">
+          <span>Eşik Değeri:</span>
+          <input type="range" id="threshold" min="0.20" max="0.85" step="0.05" value="0.50" />
+          <strong id="thVal">0.50</strong>
+        </label>
+        <button id="scanBtn" class="btn-primary" onclick="analyze()">Vaka Raporunu Tara</button>
+      </div>
+    </div>
+
+    <div id="resultsArea" style="display:none;">
+      <div class="stats">
+        <div class="stat"><small>Toplam Cümle</small><strong id="stTotal">0</strong></div>
+        <div class="stat"><small>İşaretlenen ADE</small><strong id="stAde">0</strong></div>
+        <div class="stat"><small>En Yüksek Skor</small><strong id="stMax">0%</strong></div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin-top:0;">Fosforlanmış Metin</h3>
+          <div id="highlightedText"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">Yakalanan ADE Cümleleri</h3>
+            <button class="btn-ghost" onclick="downloadCSV()">CSV İndir</button>
+          </div>
+          <div id="adeList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Bilgilendirme ve TÜFAM Farkındalığı:</strong> Bu araç yalnızca akademik ve istatistiksel ön tarama amaçlıdır; tıbbi tanı veya tedavi tavsiyesi yerine geçmez. Gerçek bir ilaç yan etkisi şüphesinde hekiminize veya eczacınıza danışarak <strong>TÜFAM (Türkiye Farmakovijilans Merkezi)</strong> üzerinden bildirim yapabilirsiniz.
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://api.statlabseu.com/api/ade/analyze";
+
+    const EXAMPLES = [
+      "A 64-year-old man was started on amiodarone for atrial fibrillation. Three weeks later, he developed severe pulmonary toxicity and interstitial pneumonitis due to amiodarone therapy. The medication was immediately discontinued and systemic corticosteroids were initiated. No other adverse events were observed during the 6-month follow-up period.",
+      "A 52-year-old woman with rheumatoid arthritis received oral methotrexate for four months. She presented to the emergency department with severe pancytopenia and mucositis induced by methotrexate. Laboratory tests confirmed bone marrow suppression. Her blood counts gradually recovered after leucovorin rescue.",
+      "A 41-year-old male presented for routine annual checkup with no chronic complaints. Physical examination and resting electrocardiogram were completely within normal limits. Standard laboratory panel showed normal renal and hepatic function. He was advised to continue regular exercise and balanced nutrition."
+    ];
+
+    let lastData = null;
+
+    const textEl = document.getElementById("reportText");
+    const thEl = document.getElementById("threshold");
+    const thValEl = document.getElementById("thVal");
+    const trWarnEl = document.getElementById("trWarn");
+    const errBox = document.getElementById("errBox");
+
+    textEl.addEventListener("input", () => {
+      trWarnEl.style.display = /[ğüşiöçĞÜŞİÖÇ]/.test(textEl.value) ? "block" : "none";
+    });
+
+    thEl.addEventListener("input", () => {
+      thValEl.textContent = Number(thEl.value).toFixed(2);
+      if (lastData) renderResults(lastData);
+    });
+
+    function loadExample(idx) {
+      textEl.value = EXAMPLES[idx];
+      trWarnEl.style.display = "none";
+      errBox.style.display = "none";
+      analyze();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function analyze() {
+      const text = textEl.value.trim();
+      errBox.style.display = "none";
+      if (text.length < 3) {
+        errBox.textContent = "Lütfen en az bir cümle girin veya hazır örnek seçin.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      const btn = document.getElementById("scanBtn");
+      btn.disabled = true;
+      btn.textContent = "Taranıyor...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, threshold: parseFloat(thEl.value) })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "API hatası: " + res.status);
+        }
+        lastData = await res.json();
+        renderResults(lastData);
+      } catch (e) {
+        errBox.textContent = "Bağlantı hatası: " + e.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Vaka Raporunu Tara";
+      }
+    }
+
+    function renderResults(data) {
+      const th = parseFloat(thEl.value);
+      const sentences = data.sentences || [];
+      const flagged = sentences.filter(s => s.score >= th);
+      const maxScore = sentences.length ? Math.max(...sentences.map(s => s.score)) : 0;
+
+      document.getElementById("stTotal").textContent = sentences.length;
+      document.getElementById("stAde").textContent = flagged.length;
+      document.getElementById("stMax").textContent = Math.round(maxScore * 100) + "%";
+
+      document.getElementById("highlightedText").innerHTML = sentences.map(s => {
+        const pct = Math.round(s.score * 100);
+        if (s.score >= th) {
+          return `<span class="sent ade">${escapeHtml(s.text)}<span class="score-tag">%${pct} ADE</span></span> `;
+        }
+        return `<span class="sent">${escapeHtml(s.text)}</span> `;
+      }).join("");
+
+      const listEl = document.getElementById("adeList");
+      if (!flagged.length) {
+        listEl.innerHTML = `<p style="color:#64748b; margin:0;">Seçili eşik değerinde (${th.toFixed(2)}) ilaç yan etkisi tespit edilmedi.</p>`;
+      } else {
+        listEl.innerHTML = flagged.map(s => `
+          <div class="ade-item">
+            <div class="meta">ADE Olasılığı: %${(s.score * 100).toFixed(1)}</div>
+            <div>${escapeHtml(s.text)}</div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("resultsArea").style.display = "block";
+    }
+
+    function downloadCSV() {
+      if (!lastData) return;
+      const th = parseFloat(thEl.value);
+      const rows = [["Cumle", "ADE_Olasiligi", "Etiket"]];
+      for (const s of lastData.sentences) {
+        rows.push([
+          `"${s.text.replace(/"/g, '""')}"`,
+          s.score.toFixed(4),
+          s.score >= th ? "ADE" : "NO_ADE"
+        ]);
+      }
+      const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ade_radar_sonuclar.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
