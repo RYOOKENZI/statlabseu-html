@@ -1,76 +1,227 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ADE-Radar | İlaç Yan Etkisi Ön Tarama Aracı — StatLabseu</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/remixicon.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>
+    if (localStorage.getItem('statlab_theme') === 'dark') {
+      document.documentElement.classList.add('dark-mode');
+    }
+  </script>
+
+  <!-- PDF Okuma (PDF.js), Fotoğraf OCR (Tesseract.js) ve PDF İndirme (html2pdf.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     :root {
       --bg: #f6f8fb;
       --card: #ffffff;
-      --navy: #1b2a4a;
+      --navy: #0f172a;
       --text: #1f2937;
       --muted: #64748b;
       --border: #e2e8f0;
-      --accent: #0f766e;
+      --accent: #2f8fe8;
+      --accent-dark: #1d7bd1;
       --ade-bg: #ffedd5;
       --ade-border: #ea580c;
       --ade-text: #9a3412;
+      --soft-bg: #f8fafc;
     }
+
+    html.dark-mode {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --navy: #f8fafc;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --ade-bg: rgba(234, 88, 12, 0.22);
+      --ade-border: #fb923c;
+      --ade-text: #ffedd5;
+      --soft-bg: #0f172a;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg) !important;
+      color: var(--text) !important;
       line-height: 1.6;
+      min-height: 100vh;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 24px 20px;
-      border-radius: 14px;
-      margin-bottom: 20px;
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
     }
-    header h1 { margin: 0 0 6px; font-size: 1.55rem; }
-    header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .pill {
-      background: rgba(255,255,255,0.14);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-    }
-    .card {
+
+    /* Üst Bar */
+    .top-bar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
+      padding: 14px 20px;
       margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(47, 143, 232, 0.1);
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { background: rgba(47, 143, 232, 0.2); }
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--soft-bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    /* Hero */
+    .hero-banner {
+      background: linear-gradient(135deg, #1b2a4a, #2f8fe8);
+      color: #fff;
+      padding: 24px 22px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(47, 143, 232, 0.22);
+    }
+    .hero-banner h1 {
+      font-family: 'Poppins', sans-serif;
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      font-weight: 800;
+      color: #fff;
+    }
+    .hero-banner p { margin: 0; color: #e2e8f0; font-size: 0.94rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Kartlar */
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Dosya / Reçete Yükleme Alanı */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: var(--soft-bg);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(47, 143, 232, 0.07);
+    }
+    .upload-zone i { font-size: 1.7rem; color: var(--accent); display: block; margin-bottom: 4px; }
+    .upload-title { font-weight: 700; font-size: 0.93rem; color: var(--navy); }
+    .upload-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .upload-status {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: rgba(47, 143, 232, 0.12);
+      color: var(--accent);
+    }
+    .upload-status.ok { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    html.dark-mode .upload-status.ok { color: #34d399; }
+
+    /* Örnek Butonları */
     .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .btn-ghost {
-      background: #f1f5f9;
+      background: var(--soft-bg);
       border: 1px solid var(--border);
       color: var(--navy);
       padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       cursor: pointer;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
     }
-    .btn-ghost:hover { background: #e2e8f0; }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
     textarea {
       width: 100%;
       min-height: 150px;
-      padding: 12px;
+      padding: 13px;
       border: 1px solid var(--border);
       border-radius: 10px;
+      background: var(--soft-bg);
+      color: var(--text);
       font-family: inherit;
       font-size: 0.95rem;
       resize: vertical;
+      outline: none;
     }
+    textarea:focus { border-color: var(--accent); }
+
+    /* Alt Kontroller */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -79,51 +230,108 @@
       gap: 14px;
       margin-top: 14px;
     }
-    .slider-box { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
-    .btn-primary {
-      background: var(--accent);
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.88rem; }
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft-bg);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .slider-box { display: inline-flex; align-items: center; gap: 8px; }
+
+    .btn-primary-ade {
+      background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff;
       border: none;
       padding: 11px 22px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+      transition: transform 0.2s;
     }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .warn {
+    .btn-primary-ade:hover { transform: translateY(-1px); }
+    .btn-primary-ade:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-pdf:hover { opacity: 0.92; }
+
+    .info-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: rgba(47, 143, 232, 0.1);
+      border: 1px solid rgba(47, 143, 232, 0.25);
+      color: var(--text);
+    }
+    .err-box {
       display: none;
       margin-top: 10px;
       padding: 10px 12px;
-      background: #fef9c3;
-      border: 1px solid #fde047;
-      color: #854d0e;
       border-radius: 8px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      color: #dc2626;
+      font-weight: 600;
       font-size: 0.88rem;
     }
-    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
-    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
-    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    html.dark-mode .err-box { color: #fca5a5; }
+
+    /* Sonuçlar */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat {
-      flex: 1;
-      min-width: 120px;
-      background: #f8fafc;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 12px 14px;
     }
     .stat small { color: var(--muted); display: block; font-size: 0.78rem; }
-    .stat strong { font-size: 1.25rem; color: var(--navy); }
+    .stat strong { font-size: 1.3rem; color: var(--navy); }
+
+    .result-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .result-grid { grid-template-columns: 1fr; } }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-head h3 { margin: 0; font-size: 1.05rem; color: var(--navy); }
+
     .sent { display: inline; padding: 2px 4px; border-radius: 6px; }
     .sent.ade {
       background: var(--ade-bg);
       border-bottom: 2px solid var(--ade-border);
       color: var(--ade-text);
-      font-weight: 500;
+      font-weight: 600;
     }
     .score-tag {
       display: inline-block;
-      margin-left: 4px;
+      margin-left: 5px;
       padding: 1px 6px;
       border-radius: 999px;
       font-size: 0.72rem;
@@ -132,105 +340,229 @@
       color: #fff;
       vertical-align: middle;
     }
+
     .ade-item {
       border-left: 4px solid var(--ade-border);
-      background: #fff7ed;
+      background: var(--ade-bg);
       padding: 10px 12px;
       border-radius: 8px;
       margin-bottom: 10px;
       font-size: 0.9rem;
     }
     .ade-item .meta { font-weight: 700; color: var(--ade-border); font-size: 0.8rem; margin-bottom: 4px; }
+    .ade-item .en-sub {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(234, 88, 12, 0.35);
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
     .notice {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
+      background: rgba(47, 143, 232, 0.08);
+      border: 1px solid rgba(47, 143, 232, 0.25);
+      color: var(--text);
       border-radius: 12px;
       padding: 14px 16px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
-    .err { color: #b91c1c; font-weight: 600; margin-top: 10px; display: none; }
+    footer.mini-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 24px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>ADE-Radar — İlaç Yan Etkisi Ön Tarama Aracı</h1>
-      <p>İngilizce tıbbi vaka raporlarını cümle bazında tarayarak olası ilaç yan etkisi (ADE) ifadelerini saniyeler içinde işaretler.</p>
-      <div class="badge-row">
-        <span class="pill">Model: TF-IDF + Logistic Regression</span>
-        <span class="pill">Veri Seti: ADE-Corpus-V2</span>
-        <span class="pill">statlabseu.com</span>
-      </div>
-    </header>
 
-    <div class="card">
-      <div class="examples">
-        <button class="btn-ghost" onclick="loadExample(0)">Örnek 1: Karma Vaka Raporu</button>
-        <button class="btn-ghost" onclick="loadExample(1)">Örnek 2: İlaç Toksisitesi</button>
-        <button class="btn-ghost" onclick="loadExample(2)">Örnek 3: Yan Etki Yok (Kontrol)</button>
-      </div>
+  <!-- StatLabseu Partikül Arka Planı -->
+  <canvas id="statLabCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.6;"></canvas>
 
-      <textarea id="reportText" placeholder="İngilizce tıbbi vaka raporunu buraya yapıştırın veya yukarıdan hazır bir örnek seçin..."></textarea>
-      <div id="trWarn" class="warn">Bu model İngilizce tıbbi vaka raporları üzerinde eğitilmiştir. Doğru sonuç için İngilizce metin yapıştırın veya hazır örnekleri kullanın.</div>
-      <div id="errBox" class="err"></div>
+  <div class="page-wrap">
 
-      <div class="controls">
-        <label class="slider-box">
-          <span>Eşik Değeri:</span>
-          <input type="range" id="threshold" min="0.20" max="0.85" step="0.05" value="0.50" />
-          <strong id="thVal">0.50</strong>
-        </label>
-        <button id="scanBtn" class="btn-primary" onclick="analyze()">Vaka Raporunu Tara</button>
+    <!-- Üst Menü -->
+    <div class="top-bar">
+      <a href="index.html" class="brand-link">
+        <img src="assets/images/logo-icon.png" alt="StatLabseu" width="42" onerror="this.style.display='none'">
+        <span>StatLabseu</span>
+      </a>
+      <div class="top-actions">
+        <a href="index.html" class="back-btn"><i class="ri-arrow-left-line"></i> Ana Sayfaya Dön</a>
+        <button id="theme-toggle" class="theme-btn" title="Gece / Gündüz Modu">
+          <i class="ri-moon-fill" id="theme-icon"></i>
+        </button>
       </div>
     </div>
 
+    <!-- Başlık -->
+    <div class="hero-banner">
+      <h1><i class="ri-heart-pulse-fill"></i> ADE-Radar — İlaç Yan Etkisi Ön Tarama Aracı</h1>
+      <p>Türkçe veya İngilizce epikriz, reçete/hasta notu ve tıbbi vaka raporlarını cümle bazında tarayarak olası ilaç yan etkisi (ADE) ifadelerini işaretler; sonucu PDF veya CSV olarak indirmenizi sağlar.</p>
+      <div class="badge-row">
+        <span class="pill">Model: TF-IDF + Logistic Regression</span>
+        <span class="pill">Türkçe & İngilizce Destekli</span>
+        <span class="pill">PDF / Fotoğraf (OCR) Yükleme</span>
+        <span class="pill">A4 PDF & CSV Çıktı</span>
+      </div>
+    </div>
+
+    <!-- Giriş & Yükleme Kartı -->
+    <div class="card-box">
+
+      <!-- Dosya / Reçete Yükleme -->
+      <div id="uploadZone" class="upload-zone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" style="display:none" />
+        <i class="ri-file-upload-line"></i>
+        <div class="upload-title">Reçete, Epikriz veya Tıbbi Rapor Yükle (Tıkla veya Sürükle-Bırak)</div>
+        <div class="upload-sub">Desteklenen formatlar: Fotoğraf (JPG, PNG, WEBP — OCR ile otomatik okur), PDF ve TXT</div>
+        <div id="uploadStatus" class="upload-status"></div>
+      </div>
+
+      <!-- Hazır Örnekler -->
+      <div class="examples">
+        <button class="btn-ghost" onclick="loadExample(0)"><i class="ri-flask-line"></i> Örnek 1 (TR): Karma Epikriz</button>
+        <button class="btn-ghost" onclick="loadExample(1)"><i class="ri-capsule-line"></i> Örnek 2 (TR): İlaç Toksisitesi</button>
+        <button class="btn-ghost" onclick="loadExample(2)"><i class="ri-checkbox-circle-line"></i> Örnek 3 (TR): Yan Etki Yok</button>
+        <button class="btn-ghost" onclick="loadExample(3)"><i class="ri-global-line"></i> Örnek 4 (EN): PubMed Vaka</button>
+      </div>
+
+      <textarea id="reportText" placeholder="Türkçe veya İngilizce hasta notunu, epikriz/reçete metnini buraya yazın, yukarıdan dosya/fotoğraf yükleyin veya hazır örnek seçin..."></textarea>
+
+      <div id="langInfo" class="info-bar"></div>
+      <div id="errBox" class="err-box"></div>
+
+      <div class="controls">
+        <div class="control-group">
+          <label class="slider-box">
+            <span>Dil Modu:</span>
+            <select id="langMode">
+              <option value="auto" selected>Otomatik (TR / EN)</option>
+              <option value="tr">Türkçe (Köprü Çeviri)</option>
+              <option value="en">İngilizce (Doğrudan)</option>
+            </select>
+          </label>
+          <label class="slider-box">
+            <span>Eşik:</span>
+            <input type="range" id="threshold" min="0.20" max="0.85" step="0.05" value="0.50" />
+            <strong id="thVal">0.50</strong>
+          </label>
+        </div>
+
+        <button id="scanBtn" class="btn-primary-ade" onclick="analyze()">
+          <i class="ri-radar-line"></i> Raporu Tara
+        </button>
+      </div>
+    </div>
+
+    <!-- Sonuç Alanı -->
     <div id="resultsArea" style="display:none;">
       <div class="stats">
         <div class="stat"><small>Toplam Cümle</small><strong id="stTotal">0</strong></div>
         <div class="stat"><small>İşaretlenen ADE</small><strong id="stAde">0</strong></div>
-        <div class="stat"><small>En Yüksek Skor</small><strong id="stMax">0%</strong></div>
+        <div class="stat"><small>En Yüksek ADE Olasılığı</small><strong id="stMax">%0</strong></div>
+        <div class="stat"><small>Analiz Dili</small><strong id="stLang">-</strong></div>
       </div>
 
-      <div class="grid">
-        <div class="card">
-          <h3 style="margin-top:0;">Fosforlanmış Metin</h3>
+      <div class="result-grid">
+        <div class="card-box" style="margin-bottom:0;">
+          <div class="card-head">
+            <h3><i class="ri-mark-pen-line"></i> Fosforlanmış Metin</h3>
+          </div>
           <div id="highlightedText"></div>
         </div>
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="margin:0;">Yakalanan ADE Cümleleri</h3>
-            <button class="btn-ghost" onclick="downloadCSV()">CSV İndir</button>
+
+        <div class="card-box" style="margin-bottom:0;">
+          <div class="card-head">
+            <h3><i class="ri-alert-line"></i> Yakalanan ADE Cümleleri</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-pdf" onclick="downloadPDF()"><i class="ri-file-pdf-2-line"></i> PDF İndir</button>
+              <button class="btn-ghost" onclick="downloadCSV()"><i class="ri-file-excel-2-line"></i> CSV</button>
+            </div>
           </div>
           <div id="adeList"></div>
         </div>
       </div>
     </div>
 
-    <div class="notice">
-      <strong>Bilgilendirme ve TÜFAM Farkındalığı:</strong> Bu araç yalnızca akademik ve istatistiksel ön tarama amaçlıdır; tıbbi tanı veya tedavi tavsiyesi yerine geçmez. Gerçek bir ilaç yan etkisi şüphesinde hekiminize veya eczacınıza danışarak <strong>TÜFAM (Türkiye Farmakovijilans Merkezi)</strong> üzerinden bildirim yapabilirsiniz.
+    <!-- Bilgilendirme -->
+    <div class="notice" style="margin-top:18px;">
+      <strong>Bilgilendirme ve TÜFAM Farkındalığı:</strong> Bu araç yalnızca akademik ve istatistiksel ön tarama amaçlıdır; tıbbi tanı veya tedavi yerine geçmez. Yalnızca ilaç adı ve dozu içeren standart reçetelerde yan etki cümlesi bulunmadığından skor düşük çıkabilir; model özellikle <strong>epikriz, vaka raporu ve hasta yan etki bildirimleri</strong> için tasarlanmıştır. Gerçek bir yan etki şüphesinde hekiminize/eczacınıza danışarak <strong>TÜFAM (Türkiye Farmakovijilans Merkezi)</strong> üzerinden bildirim yapabilirsiniz.
     </div>
+
+    <footer class="mini-footer">
+      © StatLabseu — Gelişmiş İstatistiksel Analiz & Doğal Dil İşleme Platformu
+    </footer>
   </div>
 
   <script>
     const API_URL = "https://api.statlabseu.com/api/ade/analyze";
 
+    // PDF.js worker ayarı
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Hazır örnekler (3 Türkçe + 1 İngilizce)
     const EXAMPLES = [
-      "A 64-year-old man was started on amiodarone for atrial fibrillation. Three weeks later, he developed severe pulmonary toxicity and interstitial pneumonitis due to amiodarone therapy. The medication was immediately discontinued and systemic corticosteroids were initiated. No other adverse events were observed during the 6-month follow-up period.",
-      "A 52-year-old woman with rheumatoid arthritis received oral methotrexate for four months. She presented to the emergency department with severe pancytopenia and mucositis induced by methotrexate. Laboratory tests confirmed bone marrow suppression. Her blood counts gradually recovered after leucovorin rescue.",
-      "A 41-year-old male presented for routine annual checkup with no chronic complaints. Physical examination and resting electrocardiogram were completely within normal limits. Standard laboratory panel showed normal renal and hepatic function. He was advised to continue regular exercise and balanced nutrition."
+      "64 yaşındaki erkek hastaya atriyal fibrilasyon nedeniyle amiodaron başlandı. Üç hafta sonra hastada amiodaron tedavisine bağlı şiddetli akciğer toksisitesi ve interstisyel pnömonit gelişti. İlaç derhal kesildi ve sistemik kortikosteroid tedavisine geçildi. Altı aylık takipte başka herhangi bir yan etki gözlenmedi.",
+      "Romatoid artrit tanılı 52 yaşındaki kadın hastaya dört ay boyunca oral metotreksat uygulandı. Hasta metotreksat kaynaklı şiddetli pansitopeni ve mukozit tablosuyla acil servise başvurdu. Laboratuvar testleri kemik iliği baskılanmasını doğruladı. Lökovorin kurtarma tedavisinin ardından kan değerleri kademeli olarak düzeldi.",
+      "41 yaşındaki erkek hasta herhangi bir kronik şikayeti olmaksızın yıllık rutin kontrol için başvurdu. Fizik muayene ve istirahat elektrokardiyogramı tamamen normal sınırlardaydı. Standart biyokimya panelinde böbrek ve karaciğer fonksiyonları normal saptandı. Hastaya düzenli egzersiz ve dengeli beslenme önerildi.",
+      "A 64-year-old man was started on amiodarone for atrial fibrillation. Three weeks later, he developed severe pulmonary toxicity and interstitial pneumonitis due to amiodarone therapy. The medication was immediately discontinued and systemic corticosteroids were initiated. No other adverse events were observed during the 6-month follow-up period."
     ];
+
+    // Hazır Türkçe örneklerin önbellekli çevirileri (sunumda 0 ms gecikme ve %100 kararlılık için)
+    const PRESET_TR_EN = {
+      "64 yaşındaki erkek hastaya atriyal fibrilasyon nedeniyle amiodaron başlandı.": "A 64-year-old man was started on amiodarone for atrial fibrillation.",
+      "Üç hafta sonra hastada amiodaron tedavisine bağlı şiddetli akciğer toksisitesi ve interstisyel pnömonit gelişti.": "Three weeks later, he developed severe pulmonary toxicity and interstitial pneumonitis due to amiodarone therapy.",
+      "İlaç derhal kesildi ve sistemik kortikosteroid tedavisine geçildi.": "The medication was immediately discontinued and systemic corticosteroids were initiated.",
+      "Altı aylık takipte başka herhangi bir yan etki gözlenmedi.": "No other adverse events were observed during the 6-month follow-up period.",
+      "Romatoid artrit tanılı 52 yaşındaki kadın hastaya dört ay boyunca oral metotreksat uygulandı.": "A 52-year-old woman with rheumatoid arthritis received oral methotrexate for four months.",
+      "Hasta metotreksat kaynaklı şiddetli pansitopeni ve mukozit tablosuyla acil servise başvurdu.": "She presented to the emergency department with severe pancytopenia and mucositis induced by methotrexate.",
+      "Laboratuvar testleri kemik iliği baskılanmasını doğruladı.": "Laboratory tests confirmed bone marrow suppression.",
+      "Lökovorin kurtarma tedavisinin ardından kan değerleri kademeli olarak düzeldi.": "Her blood counts gradually recovered after leucovorin rescue.",
+      "41 yaşındaki erkek hasta herhangi bir kronik şikayeti olmaksızın yıllık rutin kontrol için başvurdu.": "A 41-year-old male presented for routine annual checkup with no chronic complaints.",
+      "Fizik muayene ve istirahat elektrokardiyogramı tamamen normal sınırlardaydı.": "Physical examination and resting electrocardiogram were completely within normal limits.",
+      "Standart biyokimya panelinde böbrek ve karaciğer fonksiyonları normal saptandı.": "Standard laboratory panel showed normal renal and hepatic function.",
+      "Hastaya düzenli egzersiz ve dengeli beslenme önerildi.": "He was advised to continue regular exercise and balanced nutrition."
+    };
 
     let lastData = null;
 
     const textEl = document.getElementById("reportText");
     const thEl = document.getElementById("threshold");
     const thValEl = document.getElementById("thVal");
-    const trWarnEl = document.getElementById("trWarn");
+    const langModeEl = document.getElementById("langMode");
+    const langInfoEl = document.getElementById("langInfo");
     const errBox = document.getElementById("errBox");
+    const fileInput = document.getElementById("fileInput");
+    const uploadZone = document.getElementById("uploadZone");
+    const uploadStatus = document.getElementById("uploadStatus");
 
-    textEl.addEventListener("input", () => {
-      trWarnEl.style.display = /[ğüşiöçĞÜŞİÖÇ]/.test(textEl.value) ? "block" : "none";
+    // Gece Modu Senkronizasyonu
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("theme-icon");
+      const htmlEl = document.documentElement;
+
+      if (localStorage.getItem("statlab_theme") === "dark") {
+        themeIcon.classList.replace("ri-moon-fill", "ri-sun-fill");
+        themeIcon.style.color = "#f59e0b";
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        htmlEl.classList.toggle("dark-mode");
+        if (htmlEl.classList.contains("dark-mode")) {
+          themeIcon.classList.replace("ri-moon-fill", "ri-sun-fill");
+          themeIcon.style.color = "#f59e0b";
+          localStorage.setItem("statlab_theme", "dark");
+        } else {
+          themeIcon.classList.replace("ri-sun-fill", "ri-moon-fill");
+          themeIcon.style.color = "";
+          localStorage.setItem("statlab_theme", "light");
+        }
+      });
     });
 
     thEl.addEventListener("input", () => {
@@ -238,15 +570,138 @@
       if (lastData) renderResults(lastData);
     });
 
+    // Sürükle-bırak dosya yükleme
+    ["dragenter", "dragover"].forEach(ev => {
+      uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach(ev => {
+      uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.remove("dragover"); });
+    });
+    uploadZone.addEventListener("drop", e => {
+      const file = e.dataTransfer.files[0];
+      if (file) handleFileUpload(file);
+    });
+    fileInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (file) handleFileUpload(file);
+    });
+
+    function setUploadStatus(msg, isOk = false) {
+      uploadStatus.style.display = "block";
+      uploadStatus.className = "upload-status" + (isOk ? " ok" : "");
+      uploadStatus.textContent = msg;
+    }
+
+    async function handleFileUpload(file) {
+      errBox.style.display = "none";
+      const name = file.name.toLowerCase();
+
+      try {
+        if (name.endsWith(".txt")) {
+          setUploadStatus("Metin dosyası okunuyor...");
+          const content = await file.text();
+          textEl.value = content.trim();
+          setUploadStatus(`"${file.name}" yüklendi. Şimdi "Raporu Tara" butonuna basabilirsiniz.`, true);
+        } else if (name.endsWith(".pdf")) {
+          setUploadStatus("PDF metni çıkarılıyor...");
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = "";
+          const maxPages = Math.min(pdf.numPages, 5);
+
+          for (let i = 1; i <= maxPages; i++) {
+            const page = await pdf.getPage(i);
+            const tc = await page.getTextContent();
+            fullText += tc.items.map(it => it.str).join(" ") + "\n";
+          }
+
+          fullText = fullText.replace(/\s+/g, " ").trim();
+
+          // Taranmış (görüntü) PDF ise 1. sayfada OCR çalıştır
+          if (fullText.length < 15) {
+            setUploadStatus("Taranmış PDF algılandı — 1. sayfa OCR ile okunuyor...");
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 2.0 });
+            const canvas = document.createElement("canvas");
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+            const ocrText = await runOCR(canvas);
+            textEl.value = ocrText;
+            setUploadStatus(`"${file.name}" OCR ile okundu. Metni kontrol edip "Raporu Tara"ya basın.`, true);
+          } else {
+            textEl.value = fullText;
+            setUploadStatus(`"${file.name}" (${maxPages} sayfa) okundu. Şimdi "Raporu Tara" butonuna basabilirsiniz.`, true);
+          }
+        } else if (file.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(name)) {
+          const ocrText = await runOCR(file);
+          textEl.value = ocrText;
+          setUploadStatus(`"${file.name}" görseli OCR ile metne çevrildi. Kontrol edip "Raporu Tara"ya basın.`, true);
+        } else {
+          throw new Error("Desteklenmeyen dosya türü. Lütfen PDF, JPG, PNG veya TXT yükleyin.");
+        }
+      } catch (err) {
+        uploadStatus.style.display = "none";
+        errBox.textContent = "Dosya okuma hatası: " + err.message;
+        errBox.style.display = "block";
+      } finally {
+        fileInput.value = "";
+      }
+    }
+
+    async function runOCR(source) {
+      setUploadStatus("Görsel OCR ile okunuyor (ilk seferde Türkçe dil paketi indirilir)...");
+      const res = await Tesseract.recognize(source, "tur+eng", {
+        logger: m => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            setUploadStatus(`Görsel okunuyor (OCR): %${Math.round(m.progress * 100)}`);
+          }
+        }
+      });
+      const cleaned = (res.data.text || "").replace(/\s+/g, " ").trim();
+      if (cleaned.length < 3) {
+        throw new Error("Görselden okunabilir metin çıkarılamadı. Daha net bir fotoğraf deneyin.");
+      }
+      return cleaned;
+    }
+
+    function detectTurkish(text) {
+      if (/[ğüşiöçĞÜŞİÖÇ]/.test(text)) return true;
+      const trWords = /\b(hasta|hastada|hastaya|ilac|ilaç|sonra|gelisti|gelişti|yan etki|nedeniyle|tedavi|kullan|gun|gün|hafta|goruldu|görüldü|sikayet|şikayet|recete|reçete|epikriz|rapor|icin|için|ile|ve|bulgu|doz)\b/i;
+      return trWords.test(text);
+    }
+
+    function splitSentencesClient(text) {
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      if (!cleaned) return [];
+      const abbrev = /\b(Dr|Prof|Doç|Uzm|Mr|Mrs|Ms|Fig|No|vs|vb|örn|etc|mg|ml|kg|gr|dk|sa)\./gi;
+      const protectedText = cleaned.replace(abbrev, m => m.replace(".", "<DOT>"));
+      const parts = protectedText.split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9(\["'])/);
+      return parts.map(p => p.replace(/<DOT>/g, ".").trim()).filter(Boolean).slice(0, 40);
+    }
+
+    async function translateTrToEn(sentence) {
+      if (PRESET_TR_EN[sentence]) return PRESET_TR_EN[sentence];
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(sentence.slice(0, 480))}&langpair=tr|en`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Çeviri servisi yanıt vermedi.");
+      const json = await res.json();
+      const translated = json?.responseData?.translatedText;
+      if (!translated || json.responseStatus === 429) {
+        throw new Error("Çeviri kotası geçici olarak doldu; lütfen birkaç saniye sonra tekrar deneyin veya İngilizce metin girin.");
+      }
+      return translated;
+    }
+
     function loadExample(idx) {
       textEl.value = EXAMPLES[idx];
-      trWarnEl.style.display = "none";
       errBox.style.display = "none";
+      uploadStatus.style.display = "none";
       analyze();
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
+      return String(str).replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
@@ -254,34 +709,77 @@
     async function analyze() {
       const text = textEl.value.trim();
       errBox.style.display = "none";
+      langInfoEl.style.display = "none";
+
       if (text.length < 3) {
-        errBox.textContent = "Lütfen en az bir cümle girin veya hazır örnek seçin.";
+        errBox.textContent = "Lütfen en az bir cümle girin, dosya/reçete yükleyin veya hazır örnek seçin.";
         errBox.style.display = "block";
         return;
       }
 
+      const mode = langModeEl.value;
+      const isTurkish = mode === "tr" || (mode === "auto" && detectTurkish(text));
       const btn = document.getElementById("scanBtn");
       btn.disabled = true;
-      btn.textContent = "Taranıyor...";
+      btn.innerHTML = isTurkish
+        ? '<i class="ri-loader-4-line"></i> Türkçe Çevriliyor & Taranıyor...'
+        : '<i class="ri-loader-4-line"></i> Taranıyor...';
 
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, threshold: parseFloat(thEl.value) })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.detail || "API hatası: " + res.status);
+        let finalSentences = [];
+
+        if (isTurkish) {
+          const trSentences = splitSentencesClient(text);
+          // 5'erli paketler halinde çevir + API'ye puanlat (birebir cümle eşleşmesi garantili)
+          for (let i = 0; i < trSentences.length; i += 5) {
+            const chunk = trSentences.slice(i, i + 5);
+            const chunkResults = await Promise.all(chunk.map(async trSent => {
+              const enSent = await translateTrToEn(trSent);
+              const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: enSent, threshold: parseFloat(thEl.value) })
+              });
+              if (!res.ok) {
+                const e = await res.json().catch(() => ({}));
+                throw new Error(e.detail || "API hatası: " + res.status);
+              }
+              const data = await res.json();
+              const scores = (data.sentences || []).map(s => s.score);
+              const maxScore = scores.length ? Math.max(...scores) : 0;
+              return { text: trSent, enText: enSent, score: maxScore };
+            }));
+            finalSentences.push(...chunkResults);
+          }
+
+          langInfoEl.innerHTML = '<i class="ri-translate-2"></i> <strong>Türkçe Köprü Çeviri Aktif:</strong> Cümleleriniz İngilizceye çevrilerek TF-IDF + LR modelinde puanlandı ve sonuçlar orijinal Türkçe metninize işlendi.';
+          langInfoEl.style.display = "block";
+        } else {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, threshold: parseFloat(thEl.value) })
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "API hatası: " + res.status);
+          }
+          const data = await res.json();
+          finalSentences = (data.sentences || []).map(s => ({ text: s.text, enText: null, score: s.score }));
         }
-        lastData = await res.json();
+
+        lastData = {
+          model: "tfidf_lr",
+          language: isTurkish ? "Türkçe (TR → EN)" : "İngilizce (EN)",
+          sentences: finalSentences
+        };
         renderResults(lastData);
       } catch (e) {
-        errBox.textContent = "Bağlantı hatası: " + e.message;
+        errBox.textContent = "İşlem hatası: " + e.message;
         errBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Vaka Raporunu Tara";
+        btn.innerHTML = '<i class="ri-radar-line"></i> Raporu Tara';
       }
     }
 
@@ -293,7 +791,8 @@
 
       document.getElementById("stTotal").textContent = sentences.length;
       document.getElementById("stAde").textContent = flagged.length;
-      document.getElementById("stMax").textContent = Math.round(maxScore * 100) + "%";
+      document.getElementById("stMax").textContent = "%" + Math.round(maxScore * 100);
+      document.getElementById("stLang").textContent = data.language;
 
       document.getElementById("highlightedText").innerHTML = sentences.map(s => {
         const pct = Math.round(s.score * 100);
@@ -305,25 +804,125 @@
 
       const listEl = document.getElementById("adeList");
       if (!flagged.length) {
-        listEl.innerHTML = `<p style="color:#64748b; margin:0;">Seçili eşik değerinde (${th.toFixed(2)}) ilaç yan etkisi tespit edilmedi.</p>`;
+        listEl.innerHTML = `<p style="color:var(--muted); margin:0;">Seçili eşik değerinde (${th.toFixed(2)}) ilaç yan etkisi tespit edilmedi.</p>`;
       } else {
         listEl.innerHTML = flagged.map(s => `
           <div class="ade-item">
             <div class="meta">ADE Olasılığı: %${(s.score * 100).toFixed(1)}</div>
             <div>${escapeHtml(s.text)}</div>
+            ${s.enText ? `<div class="en-sub">EN: ${escapeHtml(s.enText)}</div>` : ""}
           </div>
         `).join("");
       }
+
       document.getElementById("resultsArea").style.display = "block";
+    }
+
+    // Türkçe Karakter Destekli A4 PDF Raporu İndirme
+    function downloadPDF() {
+      if (!lastData) return;
+      const th = parseFloat(thEl.value);
+      const sentences = lastData.sentences || [];
+      const flagged = sentences.filter(s => s.score >= th);
+      const maxScore = sentences.length ? Math.max(...sentences.map(s => s.score)) : 0;
+      const nowStr = new Date().toLocaleString("tr-TR");
+
+      const highlightedHTML = sentences.map(s => {
+        const pct = Math.round(s.score * 100);
+        if (s.score >= th) {
+          return `<span style="background:#ffedd5; border-bottom:2px solid #ea580c; color:#9a3412; padding:1px 4px; border-radius:4px; font-weight:600;">${escapeHtml(s.text)} <strong style="background:#ea580c; color:#fff; font-size:10px; padding:1px 5px; border-radius:99px;">%${pct} ADE</strong></span> `;
+        }
+        return `<span>${escapeHtml(s.text)}</span> `;
+      }).join("");
+
+      const rowsHTML = flagged.length
+        ? flagged.map((s, idx) => `
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:8px; text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #cbd5e1; padding:8px;">
+                <div>${escapeHtml(s.text)}</div>
+                ${s.enText ? `<div style="font-size:11px; color:#64748b; margin-top:4px; font-style:italic;">EN: ${escapeHtml(s.enText)}</div>` : ""}
+              </td>
+              <td style="border:1px solid #cbd5e1; padding:8px; text-align:center; font-weight:700; color:#c2410c;">%${(s.score * 100).toFixed(1)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" style="border:1px solid #cbd5e1; padding:10px; text-align:center; color:#64748b;">Seçili eşik değerinde (${th.toFixed(2)}) ilaç yan etkisi tespit edilmedi.</td></tr>`;
+
+      const reportHTML = `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; color:#1f2937; padding:18px; background:#ffffff; line-height:1.55;">
+          <div style="background:#1b2a4a; color:#ffffff; padding:16px 20px; border-radius:10px; margin-bottom:16px;">
+            <div style="font-size:18px; font-weight:800;">StatLabseu | ADE-Radar Ön Tarama Raporu</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Tarih: ${escapeHtml(nowStr)} &nbsp;•&nbsp; Model: TF-IDF + Logistic Regression &nbsp;•&nbsp; Dil: ${escapeHtml(lastData.language)}</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:12px;">
+            <tr>
+              <td style="border:1px solid #e2e8f0; background:#f8fafc; padding:10px; text-align:center;">
+                <div style="color:#64748b;">Toplam Cümle</div>
+                <div style="font-size:16px; font-weight:800; color:#0f172a;">${sentences.length}</div>
+              </td>
+              <td style="border:1px solid #e2e8f0; background:#f8fafc; padding:10px; text-align:center;">
+                <div style="color:#64748b;">İşaretlenen ADE</div>
+                <div style="font-size:16px; font-weight:800; color:#ea580c;">${flagged.length}</div>
+              </td>
+              <td style="border:1px solid #e2e8f0; background:#f8fafc; padding:10px; text-align:center;">
+                <div style="color:#64748b;">En Yüksek Olasılık</div>
+                <div style="font-size:16px; font-weight:800; color:#0f172a;">%${Math.round(maxScore * 100)}</div>
+              </td>
+              <td style="border:1px solid #e2e8f0; background:#f8fafc; padding:10px; text-align:center;">
+                <div style="color:#64748b;">Eşik Değeri</div>
+                <div style="font-size:16px; font-weight:800; color:#0f172a;">${th.toFixed(2)}</div>
+              </td>
+            </tr>
+          </table>
+
+          <h3 style="font-size:14px; color:#1b2a4a; border-bottom:2px solid #e2e8f0; padding-bottom:5px; margin-bottom:10px;">1. Fosforlanmış Rapor Metni</h3>
+          <div style="font-size:12.5px; background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:8px; margin-bottom:18px;">
+            ${highlightedHTML}
+          </div>
+
+          <h3 style="font-size:14px; color:#1b2a4a; border-bottom:2px solid #e2e8f0; padding-bottom:5px; margin-bottom:10px;">2. Yakalanan Olası İlaç Yan Etkisi (ADE) Cümleleri</h3>
+          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:18px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #cbd5e1; padding:8px; width:36px;">#</th>
+                <th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">Cümle</th>
+                <th style="border:1px solid #cbd5e1; padding:8px; width:95px;">ADE Olasılığı</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+
+          <div style="font-size:10.5px; color:#475569; background:#eff6ff; border:1px solid #bfdbfe; padding:10px; border-radius:8px;">
+            <strong>Yasal & Akademik Bilgilendirme:</strong> Bu çıktı statlabseu.com ADE-Radar tarafından akademik ön tarama amacıyla üretilmiştir; tıbbi tanı veya tedavi tavsiyesi yerine geçmez. Gerçek yan etki şüphesinde hekiminize/eczacınıza veya TÜFAM'a başvurunuz.
+          </div>
+        </div>
+      `;
+
+      if (typeof html2pdf !== "undefined") {
+        html2pdf()
+          .set({
+            margin: 10,
+            filename: "ADE-Radar_Raporu.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          })
+          .from(reportHTML)
+          .save();
+      } else {
+        window.print();
+      }
     }
 
     function downloadCSV() {
       if (!lastData) return;
       const th = parseFloat(thEl.value);
-      const rows = [["Cumle", "ADE_Olasiligi", "Etiket"]];
+      const rows = [["Cumle", "Ingilizce_Ceviri", "ADE_Olasiligi", "Etiket"]];
       for (const s of lastData.sentences) {
         rows.push([
           `"${s.text.replace(/"/g, '""')}"`,
+          `"${(s.enText || "").replace(/"/g, '""')}"`,
           s.score.toFixed(4),
           s.score >= th ? "ADE" : "NO_ADE"
         ]);
@@ -338,5 +937,6 @@
       URL.revokeObjectURL(url);
     }
   </script>
+  <script src="assets/js/particle-bg.js"></script>
 </body>
 </html>
